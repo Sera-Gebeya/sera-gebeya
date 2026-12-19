@@ -15,6 +15,8 @@ export interface AppDeps {
   webOrigin: string;
   production: boolean;
   rateLimit?: boolean;
+  /** Number of proxies in front of the API in production (see TRUST_PROXY in env.ts). */
+  trustProxy?: number;
 }
 
 /**
@@ -33,7 +35,8 @@ const requireJsonBody: RequestHandler = (req, _res, next) => {
 
 export function createApp(deps: AppDeps) {
   const app = express();
-  if (deps.production) app.set('trust proxy', 1); // behind Render's proxy: real client IPs + secure cookies
+  // Behind proxies in production: needed for real client IPs (rate limits) and secure cookies.
+  if (deps.production) app.set('trust proxy', deps.trustProxy ?? 1);
 
   app.disable('x-powered-by');
   app.use(helmet());

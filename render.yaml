@@ -1,0 +1,32 @@
+# Render blueprint for the Sera Gebeya API. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: sera-gebeya-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # Dev dependencies (TypeScript, tsup) are needed to build, so install them despite NODE_ENV=production.
+    buildCommand: >-
+      NODE_ENV=development npx --yes pnpm@10.28.0 install --frozen-lockfile &&
+      npx --yes pnpm@10.28.0 --filter @sera/api build
+    # Every start: apply new migrations, add demo data if the database is empty (and enabled), then serve.
+    startCommand: >-
+      cd apps/api && node dist/migrate.js && node dist/seed-demo.js && node dist/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      # Browser → Vercel → Render's load balancer → API.
+      - key: TRUST_PROXY
+        value: '2'
+      # Adds the demo companies, jobs and logins to an EMPTY database only. Set to false to turn off.
+      - key: SEED_DEMO_DATA
+        value: 'true'
+      # Filled in on Render's dashboard, never committed:
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

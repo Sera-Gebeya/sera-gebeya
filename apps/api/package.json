@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
     "build": "tsup",
-    "start": "node dist/server.js",
+    "start": "node dist/migrate.js && node dist/seed-demo.js && node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",

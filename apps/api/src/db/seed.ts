@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import { hashPassword } from '../lib/crypto';
 import { createDb, type Db } from './client';
 import * as s from './schema';
+import { isMain } from '../lib/is-main';
 
 export const DEMO_PASSWORD = 'Demo1234';
 
@@ -262,7 +263,7 @@ export async function seed(db: Db): Promise<void> {
     ]);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url, 'seed')) {
   if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed a production database');
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');

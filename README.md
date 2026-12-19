@@ -51,6 +51,10 @@ pnpm test        # API (needs the sera_test database), web and shared tests
 pnpm lint && pnpm typecheck
 ```
 
+## Deploy
+
+Neon (database) + Render (API) + Vercel (web), all free tiers. Step-by-step: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Repository layout
 
 ```

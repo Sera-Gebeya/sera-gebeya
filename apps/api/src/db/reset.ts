@@ -1,6 +1,7 @@
 /** Drops everything in the database and re-applies migrations. Local development only. */
 import pg from 'pg';
 import { runMigrations } from './migrate';
+import { isMain } from '../lib/is-main';
 
 export async function resetDatabase(databaseUrl: string): Promise<void> {
   const client = new pg.Client({ connectionString: databaseUrl });
@@ -14,7 +15,7 @@ export async function resetDatabase(databaseUrl: string): Promise<void> {
   await runMigrations(databaseUrl);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url, 'reset')) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
   if (process.env.NODE_ENV === 'production') throw new Error('Refusing to reset a production database');

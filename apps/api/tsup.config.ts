@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  // server: the API. migrate + seed-demo: run before the server starts on each deploy.
+  entry: { server: 'src/server.ts', migrate: 'src/db/migrate.ts', 'seed-demo': 'src/db/seed-demo.ts' },
   format: ['esm'],
   target: 'node22',
   platform: 'node',
