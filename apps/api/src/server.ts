@@ -17,6 +17,7 @@ const app = createApp({
   production,
   // Limits are always on in production. Off locally so testing by hand doesn't lock you out.
   rateLimit: production,
+  trustProxy: env.TRUST_PROXY,
 });
 
 const server = app.listen(env.PORT, () => {
