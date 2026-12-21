@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMessageText } from '../lib/messages';
 import { Link, useSearchParams } from 'react-router';
 import { forgotPasswordSchema, resetPasswordSchema } from '@sera/shared';
 import { AuthLayout } from '../components/layouts';
@@ -9,6 +10,7 @@ import { apiErrorState, fieldErrors } from '../lib/forms';
 
 export function ForgotPassword() {
   const { t } = useTranslation();
+  const msg = useMessageText();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -44,7 +46,7 @@ export function ForgotPassword() {
       ) : (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <p className="text-[15px] leading-relaxed text-muted">{t('forgot.body')}</p>
-          {message && <Alert tone="error">{message.startsWith('errors.') ? t(message) : message}</Alert>}
+          {message && <Alert tone="error">{msg(message)}</Alert>}
           <Field
             label={t('auth.email')}
             type="email"
@@ -67,6 +69,7 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
   const { t } = useTranslation();
+  const msg = useMessageText();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const [password, setPassword] = useState('');
@@ -108,7 +111,7 @@ export function ResetPassword() {
       ) : (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           {!token && <Alert tone="error">{t('reset.missingToken')}</Alert>}
-          {message && <Alert tone="error">{message.startsWith('errors.') ? t(message) : message}</Alert>}
+          {message && <Alert tone="error">{msg(message)}</Alert>}
           <PasswordField
             label={t('auth.newPassword')}
             autoComplete="new-password"

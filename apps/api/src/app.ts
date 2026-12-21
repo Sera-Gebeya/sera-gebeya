@@ -8,6 +8,7 @@ import type { Db } from './db/client';
 import type { EmailService } from './lib/email';
 import { HttpError, errorHandler } from './lib/errors';
 import { dashboardsRouter } from './routes/dashboards';
+import { companiesRouter } from './routes/companies';
 import { listingsRouter } from './routes/listings';
 
 export interface AppDeps {
@@ -62,6 +63,7 @@ export function createApp(deps: AppDeps) {
     }),
   );
   api.use(listingsRouter(deps.db));
+  api.use(companiesRouter({ db: deps.db, email: deps.email, webOrigin: deps.webOrigin }));
   api.use(dashboardsRouter(deps.db));
   api.use((_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Not found.')));
 

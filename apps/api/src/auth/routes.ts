@@ -13,6 +13,7 @@ import type { Db } from '../db/client';
 import { authTokens, candidateProfiles, sessions, users, type User } from '../db/schema';
 import { generateToken, getDummyHash, hashPassword, hashToken, verifyPassword } from '../lib/crypto';
 import type { EmailService } from '../lib/email';
+import { isUniqueViolation } from '../lib/db-errors';
 import { HttpError } from '../lib/errors';
 import { SESSION_COOKIE, cookieOptions, createSession, requireAuth } from './session';
 
@@ -53,16 +54,6 @@ function limiter(enabled: boolean, limit: number) {
       });
     },
   });
-}
-
-/** Postgres "unique_violation". Drizzle wraps driver errors, so also look at err.cause. */
-function isUniqueViolation(err: unknown): boolean {
-  let current: unknown = err;
-  for (let depth = 0; depth < 3 && typeof current === 'object' && current !== null; depth++) {
-    if ((current as { code?: unknown }).code === '23505') return true;
-    current = (current as { cause?: unknown }).cause;
-  }
-  return false;
 }
 
 export function authRouter(deps: AuthDeps): Router {

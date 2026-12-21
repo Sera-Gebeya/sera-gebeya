@@ -4,3 +4,6 @@ import { afterEach } from 'vitest';
 import '../i18n';
 
 afterEach(() => cleanup());
+
+// jsdom doesn't implement scrolling.
+window.scrollTo = () => {};
