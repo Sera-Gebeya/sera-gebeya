@@ -1,6 +1,15 @@
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, type LinkProps } from 'react-router';
+import { useMessageText } from '../lib/messages';
 
 type Variant = 'primary' | 'teal' | 'outline' | 'ghost' | 'onDark';
 
@@ -56,24 +65,34 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
-/** A labelled input with hint and error text wired up for screen readers. */
-export function Field({ label, error, hint, className = '', ...props }: FieldProps) {
-  const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+const controlClass = (error?: string) =>
+  `min-h-12 w-full rounded-xl border-[1.5px] bg-white px-4 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand-700 ${
+    error ? 'border-danger' : 'border-line'
+  }`;
+
+/** Label, hint and error around any control, wired up for screen readers. Errors are translated. */
+function FieldShell({
+  id,
+  label,
+  hint,
+  error,
+  className = '',
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const msg = useMessageText();
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={`min-h-12 rounded-xl border-[1.5px] bg-white px-4 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand-700 ${
-          error ? 'border-danger' : 'border-line'
-        }`}
-        {...props}
-      />
+      {children}
       {hint && !error && (
         <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
@@ -81,10 +100,88 @@ export function Field({ label, error, hint, className = '', ...props }: FieldPro
       )}
       {error && (
         <p id={`${id}-error`} className="text-sm font-medium text-danger">
-          {error}
+          {msg(error)}
         </p>
       )}
     </div>
+  );
+}
+
+const describedBy = (id: string, hint?: string, error?: string) =>
+  [hint && !error && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+
+/** A labelled input with hint and error text wired up for screen readers. */
+export function Field({ label, error, hint, className = '', ...props }: FieldProps) {
+  const id = useId();
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} className={className}>
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={controlClass(error)}
+        {...props}
+      />
+    </FieldShell>
+  );
+}
+
+export function SelectField({
+  label,
+  error,
+  hint,
+  className = '',
+  placeholder,
+  options,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  error?: string;
+  hint?: string;
+  placeholder: string;
+  options: Array<{ value: string; label: string }>;
+}) {
+  const id = useId();
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} className={className}>
+      <select
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={`${controlClass(error)} appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%235e7471'%20stroke-width='2.2'%3E%3Cpath%20d='m6%209%206%206%206-6'/%3E%3C/svg%3E")] bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10`}
+        {...props}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </FieldShell>
+  );
+}
+
+export function TextAreaField({
+  label,
+  error,
+  hint,
+  className = '',
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string; hint?: string }) {
+  const id = useId();
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} className={className}>
+      <textarea
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        className={`${controlClass(error)} min-h-36 py-3 leading-relaxed`}
+        {...props}
+      />
+    </FieldShell>
   );
 }
 
@@ -127,13 +224,14 @@ export function Chip({
   tone = 'neutral',
   children,
 }: {
-  tone?: 'neutral' | 'teal' | 'gold';
+  tone?: 'neutral' | 'teal' | 'gold' | 'danger';
   children: ReactNode;
 }) {
   const tones = {
     neutral: 'bg-brand-50 text-body',
     teal: 'bg-brand-100 text-brand-900',
     gold: 'bg-gold-50 text-earth-800',
+    danger: 'bg-danger-50 text-danger',
   };
   return (
     <span

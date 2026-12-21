@@ -1,5 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { AppLayout, GuestOnly, RequireRole } from './components/layouts';
+import { AdminCompanies } from './pages/AdminCompanies';
+import { CompanyEdit, CompanySetup } from './pages/CompanyForms';
+import { CompanyPage } from './pages/CompanyPage';
 import { AdminDashboard, CandidateDashboard, EmployerDashboard } from './pages/Dashboards';
 import { Forbidden, NotFound } from './pages/ErrorPages';
 import { Home } from './pages/Home';
@@ -31,6 +34,7 @@ export function App() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/companies/:slug" element={<CompanyPage />} />
 
       <Route element={<AppLayout />}>
         <Route
@@ -46,6 +50,30 @@ export function App() {
           element={
             <RequireRole roles={['EMPLOYER']}>
               <EmployerDashboard />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/employer/company/new"
+          element={
+            <RequireRole roles={['EMPLOYER']}>
+              <CompanySetup />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/employer/company/edit"
+          element={
+            <RequireRole roles={['EMPLOYER']}>
+              <CompanyEdit />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/admin/companies"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminCompanies />
             </RequireRole>
           }
         />

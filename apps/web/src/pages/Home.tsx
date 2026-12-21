@@ -1,19 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PublicListing } from '@sera/shared';
 import { EthiopianClock } from '../components/EthiopianClock';
 import { Icon, Logo, Tibeb, TibebEdge } from '../components/brand';
 import { SiteHeader } from '../components/layouts';
 import { LinkButton } from '../components/ui';
 import { addisNow, formatDate } from '../lib/ethiopian-date';
-import {
-  badgeTone,
-  formatDeadline,
-  formatSalary,
-  initials,
-  useLatestListings,
-  type ListingSearch,
-} from '../lib/listings';
+import { useLatestListings, type ListingSearch } from '../lib/listings';
+import { JobRow } from '../components/jobs';
 import { useNow } from '../lib/use-now';
 
 export function Home() {
@@ -203,41 +196,6 @@ function OpenRoles({ search, onClear }: { search: ListingSearch; onClear: () => 
         </div>
       </div>
     </section>
-  );
-}
-
-function JobRow({ listing: l }: { listing: PublicListing }) {
-  const { t, i18n } = useTranslation();
-  const salary = formatSalary(l, t, i18n.language);
-  return (
-    <li className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-1 py-[22px]">
-      <span
-        aria-hidden="true"
-        className={`grid size-[52px] flex-none place-items-center rounded-xl font-display text-lg font-extrabold ${badgeTone(l.company.slug)}`}
-      >
-        {initials(l.company.name)}
-      </span>
-      <div className="min-w-0 flex-[1_1_240px]">
-        <p className="text-[19px] font-bold">{l.title}</p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm font-medium text-muted">
-          <Icon name="verified" size={14} />
-          <span>{l.company.name}</span>
-          <span aria-hidden="true">·</span>
-          <span>{l.location}</span>
-          <span aria-hidden="true">·</span>
-          <span>{t(`jobs.type.${l.employmentType}`)}</span>
-        </p>
-      </div>
-      {l.skills[0] && (
-        <span className="hidden rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-900 md:inline-flex">
-          {l.skills[0]}
-        </span>
-      )}
-      <div className="ml-auto flex flex-col items-end text-right sm:min-w-[170px]">
-        {salary && <span className="text-base font-bold">{salary}</span>}
-        <span className="text-[13px] font-medium text-muted">{formatDeadline(l, t, i18n.language)}</span>
-      </div>
-    </li>
   );
 }
 

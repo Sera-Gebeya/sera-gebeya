@@ -218,6 +218,22 @@ We don’t set dates here because we haven’t agreed on our hours yet. Size eac
 3. **Phase 2, MVP 2 AI:** skills taxonomy with autocomplete, AI service, rule-based match score v1, embeddings and v2, the ranked feed, CV parsing, profile pre-fill, CV vs vacancy check. _Gate 3:_ the scorer has unit tests on fixed cases, and every score shows its breakdown.
 4. **Phase 3, MVP 3 Hiring:** kanban pipeline, applicant summaries, bulk responses, interviews, listing analytics, the career assistant with tool calls, Amharic answers. _Launch:_ live demo, seeded accounts, README, demo video.
 
+### Design backlog (after the core features)
+
+Interaction ideas to pick up once Phase 1 works end to end. Each one still gets its own plan and
+review, and none may get in the way of keyboard use, touch screens or reduced-motion settings.
+
+- Magnetic cursor (buttons pull the pointer slightly)
+- Cursor spotlight (a soft light that follows the pointer on dark sections)
+- Tilt cards (job and company cards tilt toward the pointer)
+- Sticky navigation bar
+- Hover feedback on every clickable element
+- Dropdown menus (account menu, filters)
+- Custom cursor
+- Smooth scrolling between sections
+- Back-to-top button
+- The landing-page motion already previewed on the design canvas (clock intro, tibeb weave, list and ring animations)
+
 ## How we work: vibecode, then review together
 
 Every feature follows the same loop. No feature is built until its plan is approved, and nothing merges until it has been reviewed and we can both explain it.

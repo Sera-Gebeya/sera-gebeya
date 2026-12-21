@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMessageText } from '../lib/messages';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { registerSchema, type SignupRole } from '@sera/shared';
 import { AuthLayout } from '../components/layouts';
@@ -38,6 +39,7 @@ function RoleOption(props: {
 
 export function Signup() {
   const { t, i18n } = useTranslation();
+  const msg = useMessageText();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const register = useRegister();
@@ -91,7 +93,7 @@ export function Signup() {
             />
           </div>
         </fieldset>
-        {message && <Alert tone="error">{message.startsWith('errors.') ? t(message) : message}</Alert>}
+        {message && <Alert tone="error">{msg(message)}</Alert>}
         <Field
           label={t('auth.name')}
           autoComplete="name"

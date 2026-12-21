@@ -1,8 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Tibeb } from '../components/brand';
+import { Icon, Tibeb } from '../components/brand';
+import { CompanyBadge } from '../components/jobs';
 import { FullPageSpinner } from '../components/layouts';
-import { Card, Chip } from '../components/ui';
+import { Alert, Card, Chip, LinkButton } from '../components/ui';
+import { useOwnCompany } from '../lib/company';
 import { api } from '../lib/api';
 import { useMe } from '../lib/auth';
 import { addisNow, formatDate } from '../lib/ethiopian-date';
@@ -46,42 +49,94 @@ export function CandidateDashboard() {
   return <Hero title={t('dashboard.candidateTitle')} body={t('dashboard.candidateBody')} />;
 }
 
-type EmployerOverview = { companies: Array<{ name: string; verificationStatus: string }> };
-
 export function EmployerDashboard() {
   const { t } = useTranslation();
-  const { data, isLoading } = useQuery({
-    queryKey: ['employer', 'overview'],
-    queryFn: () => api<EmployerOverview>('/employer/overview'),
-  });
+  const location = useLocation();
+  const notice = (location.state as { notice?: 'submitted' | 'resubmitted' } | null)?.notice;
   return (
     <div className="flex flex-col gap-6">
       <Hero title={t('dashboard.employerTitle')} body={t('dashboard.employerBody')} />
-      <Card className="flex flex-col gap-4">
-        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">
-          {t('dashboard.employerCompanies')}
-        </h2>
-        {isLoading ? (
-          <FullPageSpinner />
-        ) : data?.companies.length ? (
-          <ul className="flex flex-col gap-3">
-            {data.companies.map((c) => (
-              <li
-                key={c.name}
-                className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3"
-              >
-                <span className="font-semibold">{c.name}</span>
-                <Chip tone={c.verificationStatus === 'VERIFIED' ? 'teal' : 'gold'}>
-                  {t(`verification.${c.verificationStatus}`)}
-                </Chip>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted">{t('dashboard.employerNoCompany')}</p>
-        )}
-      </Card>
+      {notice && <Alert tone="success">{t(`company.notice.${notice}`)}</Alert>}
+      <CompanyStatus />
     </div>
+  );
+}
+
+function CompanyStatus() {
+  const { t, i18n } = useTranslation();
+  const { data: company, isPending, isError } = useOwnCompany();
+  if (isPending) return <FullPageSpinner />;
+  if (isError) return <Alert tone="error">{t('errors.generic')}</Alert>;
+
+  if (!company) {
+    return (
+      <Card className="flex flex-wrap items-center justify-between gap-6 overflow-hidden p-0">
+        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-2 p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            {t('company.startTitle')}
+          </h2>
+          <p className="max-w-xl text-base text-body">{t('company.startBody')}</p>
+        </div>
+        <div className="px-6 pb-6 sm:px-8 sm:pb-0">
+          <LinkButton to="/employer/company/new">{t('company.startCta')}</LinkButton>
+        </div>
+      </Card>
+    );
+  }
+
+  const submitted = company.submittedAt ? formatDate(new Date(company.submittedAt), i18n.language) : '';
+  const tone = { VERIFIED: 'teal', PENDING: 'gold', REJECTED: 'danger', UNSUBMITTED: 'neutral' } as const;
+  return (
+    <Card className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-4">
+        <CompanyBadge name={company.name} slug={company.slug} />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">{company.name}</h2>
+          <p className="text-sm text-muted">
+            {[
+              company.industry &&
+                t(`company.industries.${company.industry}`, { defaultValue: company.industry }),
+              company.location,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+        <Chip tone={tone[company.verificationStatus]}>
+          {company.verificationStatus === 'VERIFIED' && <Icon name="verified" size={14} />}
+          {t(`verification.${company.verificationStatus}`)}
+        </Chip>
+      </div>
+
+      {company.verificationStatus === 'PENDING' && (
+        <p className="text-base text-body">{t('company.pendingBody', { date: submitted })}</p>
+      )}
+      {company.verificationStatus === 'REJECTED' && (
+        <div className="rounded-xl border border-danger/30 bg-danger-50 p-4">
+          <p className="text-sm font-bold text-danger">{t('company.rejectedReason')}</p>
+          <p className="mt-1 whitespace-pre-line text-ink">{company.rejectionReason}</p>
+        </div>
+      )}
+      {company.verificationStatus === 'VERIFIED' && (
+        <p className="text-base text-body">{t('company.verifiedBody')}</p>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        {company.verificationStatus === 'REJECTED' ? (
+          <LinkButton to="/employer/company/edit">{t('company.fixCta')}</LinkButton>
+        ) : (
+          <LinkButton to="/employer/company/edit" variant="outline">
+            {t('company.editCta')}
+          </LinkButton>
+        )}
+        {company.verificationStatus === 'VERIFIED' && (
+          <LinkButton to={`/companies/${company.slug}`} variant="teal">
+            {t('company.viewPage')}
+            <Icon name="arrow-right" size={16} />
+          </LinkButton>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -104,6 +159,13 @@ export function AdminDashboard() {
             {data?.pendingVerifications ?? '–'}
           </span>
           <span className="text-muted">{t('dashboard.adminPending')}</span>
+          <Link
+            to="/admin/companies"
+            className="mt-2 inline-flex items-center gap-1.5 font-semibold text-brand-700"
+          >
+            {t('admin.reviewCta')}
+            <Icon name="arrow-right" size={16} />
+          </Link>
         </Card>
       </div>
     </div>

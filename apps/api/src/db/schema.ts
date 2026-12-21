@@ -210,7 +210,15 @@ export const companies = pgTable('companies', {
   location: text('location'),
   logoUrl: text('logo_url'),
   tinOrRegNo: text('tin_or_reg_no'),
+  contactName: text('contact_name'),
+  /** Ethiopian mobile in +251 form, e.g. +251911234567. */
+  contactPhone: text('contact_phone'),
   verificationStatus: verificationStatusEnum('verification_status').notNull().default('UNSUBMITTED'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
+  /** Why an admin sent the company back. Cleared when it is resubmitted. */
+  rejectionReason: text('rejection_reason'),
   verifiedAt: timestamp('verified_at', { withTimezone: true }),
   createdAt: createdAt(),
 });
@@ -228,7 +236,11 @@ export const companyMembers = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     role: companyRoleEnum('role').notNull().default('OWNER'),
   },
-  (t) => [primaryKey({ columns: [t.companyId, t.userId] })],
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.userId] }),
+    // One company per employer (MVP 1).
+    uniqueIndex('company_members_user_idx').on(t.userId),
+  ],
 );
 
 // ─────────────────────────────── Listings ───────────────────────────────
@@ -423,4 +435,5 @@ export const notifications = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
+export type Company = typeof companies.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
