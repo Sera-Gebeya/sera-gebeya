@@ -21,18 +21,27 @@ export function useLatestListings(search: ListingSearch = {}, limit = 4) {
   });
 }
 
-/** "ETB 18,000 – 24,000" or "ብር 18,000 – 24,000"; a single figure when min equals max. */
-export function formatSalary(l: PublicListing, t: TFunction, lang: string): string | null {
-  if (l.salaryMin == null && l.salaryMax == null) return null;
+/**
+ * "ETB 18,000 – 24,000", "ETB 18,000 – 24,000 · negotiable" or "Salary negotiable" (and the
+ * Amharic equivalents). A single figure when min equals max. Null only for old data with neither.
+ */
+export function formatSalary(
+  l: Pick<PublicListing, 'salaryMin' | 'salaryMax' | 'salaryNegotiable' | 'currency'>,
+  t: TFunction,
+  lang: string,
+): string | null {
+  const hasRange = l.salaryMin != null || l.salaryMax != null;
+  if (!hasRange) return l.salaryNegotiable ? t('jobs.negotiableOnly') : null;
   const nf = new Intl.NumberFormat(lang === 'am' ? 'am-ET' : 'en-US');
   const cur = l.currency === 'ETB' ? t('jobs.currencyETB') : l.currency;
   const lo = l.salaryMin ?? l.salaryMax!;
   const hi = l.salaryMax ?? l.salaryMin!;
-  return lo === hi ? `${cur} ${nf.format(lo)}` : `${cur} ${nf.format(lo)} – ${nf.format(hi)}`;
+  const range = lo === hi ? `${cur} ${nf.format(lo)}` : `${cur} ${nf.format(lo)} – ${nf.format(hi)}`;
+  return l.salaryNegotiable ? `${range} · ${t('jobs.negotiable')}` : range;
 }
 
 /** "Closes Jan 3" (GC) in English, "ታኅሣሥ 25 ይዘጋል" (EC) in Amharic. */
-export function formatDeadline(l: PublicListing, t: TFunction, lang: string): string {
+export function formatDeadline(l: Pick<PublicListing, 'deadline'>, t: TFunction, lang: string): string {
   return t('jobs.closes', { date: formatDate(parseCalendarDate(l.deadline), lang, { year: false }) });
 }
 

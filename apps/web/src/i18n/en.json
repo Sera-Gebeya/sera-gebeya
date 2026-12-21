@@ -161,6 +161,44 @@
       "PART_TIME": "Part-time",
       "CONTRACT": "Contract",
       "INTERNSHIP": "Internship"
+    },
+    "negotiable": "negotiable",
+    "negotiableOnly": "Salary negotiable",
+    "mode": {
+      "ON_SITE": "On-site",
+      "REMOTE": "Remote",
+      "HYBRID": "Hybrid"
+    },
+    "experience": {
+      "NONE": "No experience needed",
+      "ZERO_TO_ONE": "0–1 years",
+      "TWO_TO_FIVE": "2–5 years",
+      "FIVE_PLUS": "5+ years"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "LIVE": "Live",
+      "CLOSED": "Closed",
+      "EXPIRED": "Expired",
+      "HIDDEN": "Hidden"
+    },
+    "myJobsTitle": "Your jobs",
+    "myJobsBody": "Post roles, keep them up to date, and close them when they're filled.",
+    "myJobsPendingBody": "You can write drafts now. You can publish them once your company is verified.",
+    "postJob": "Post a job",
+    "manage": "Manage jobs",
+    "edit": "Edit",
+    "close": "Close",
+    "reopen": "Reopen",
+    "summary": "{{live}} live · {{drafts}} drafts",
+    "emptyTitle": "No jobs yet",
+    "emptyBody": "Post your first role. It goes live straight away once your company is verified.",
+    "needCompanyTitle": "Set up your company before posting jobs.",
+    "expiredHint": "The deadline has passed. Edit the job to set a new deadline and it goes live again.",
+    "notice": {
+      "published": "Your job is live.",
+      "drafted": "Saved as a draft.",
+      "saved": "Changes saved."
     }
   },
   "messages": {},
@@ -270,5 +308,53 @@
     "notFoundBody": "This company page doesn’t exist, or the company isn’t verified yet.",
     "home": "Back to Sera Gebeya",
     "openRolesHeading": "Open roles"
+  },
+  "jobForm": {
+    "backToJobs": "← Your jobs",
+    "newTitle": "Post a job",
+    "editTitle": "Edit job",
+    "notFound": "This job doesn't exist or isn't yours.",
+    "pendingNote": "Your company is still being reviewed. Save this as a draft and publish it once you're verified.",
+    "sectionRole": "The role",
+    "sectionPay": "Pay and deadline",
+    "sectionDetails": "Details and skills",
+    "title": "Job title",
+    "titleHint": "For example: Junior backend developer",
+    "type": "Type",
+    "workMode": "Where",
+    "experience": "Experience",
+    "salaryMin": "Monthly salary from (ETB)",
+    "salaryMax": "Up to (ETB)",
+    "negotiable": "Negotiable",
+    "negotiableHint": "Leave the range empty if you'd rather discuss pay with each candidate.",
+    "deadline": "Application deadline",
+    "deadlineHint": "{{other}} · up to {{max}} days from today",
+    "description": "Description",
+    "descriptionHint": "What the person will do and who you're looking for. {{count}} / 5,000 characters, at least 80.",
+    "skills": "Skills",
+    "pickedSkills": "Chosen skills",
+    "required": "Required",
+    "niceToHave": "Nice to have",
+    "removeSkill": "Remove {{name}}",
+    "searchSkills": "Search skills, e.g. React or accounting",
+    "skillsFull": "You've added 10 skills, the maximum.",
+    "noSkillMatch": "No skills match “{{q}}”.",
+    "skillsHint": "Add up to 10. Tap a skill to switch it between required and nice to have.",
+    "save": "Save changes",
+    "saveDraft": "Save draft",
+    "publish": "Publish"
+  },
+  "jobPage": {
+    "about": "About the role",
+    "skills": "Skills",
+    "salary": "Salary",
+    "closes": "Apply by",
+    "apply": "Apply now",
+    "matchTitle": "See how well you match",
+    "matchBody": "Create a profile with your skills and we'll show how closely you fit this role.",
+    "createProfile": "Create a profile",
+    "toProfile": "Go to your profile",
+    "notFoundTitle": "Job not found",
+    "notFoundBody": "This job doesn't exist, or it's no longer taking applications."
   }
 }

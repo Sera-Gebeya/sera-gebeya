@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { createDb } from './client';
+import { syncSkillCatalog } from './skills-catalog';
 import { isMain } from '../lib/is-main';
 
 /**
@@ -20,6 +21,8 @@ export async function runMigrations(databaseUrl: string): Promise<void> {
   const { db, pool } = createDb(databaseUrl);
   try {
     await migrate(db, { migrationsFolder: findMigrationsDir() });
+    const added = await syncSkillCatalog(db);
+    if (added > 0) console.log(`Added ${added} skills from the catalogue.`);
   } finally {
     await pool.end();
   }

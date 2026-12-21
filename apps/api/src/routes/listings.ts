@@ -4,9 +4,17 @@
  */
 import { and, asc, count, desc, eq, gte, ilike, inArray, sql, type SQL } from 'drizzle-orm';
 import { Router } from 'express';
-import { latestListingsQuery, type LatestListingsResponse, type PublicListing } from '@sera/shared';
+import {
+  latestListingsQuery,
+  type LatestListingsResponse,
+  type PublicListing,
+  type PublicListingDetail,
+  type SkillOption,
+} from '@sera/shared';
+import { z } from 'zod';
 import type { Db } from '../db/client';
 import { companies, listingSkills, listings, skills } from '../db/schema';
+import { HttpError } from '../lib/errors';
 
 /** Escapes % and _ so a search for "50%" matches the literal text. */
 function likePattern(text: string) {
@@ -42,6 +50,7 @@ export async function queryOpenListings(
       location: listings.location,
       salaryMin: listings.salaryMin,
       salaryMax: listings.salaryMax,
+      salaryNegotiable: listings.salaryNegotiable,
       currency: listings.currency,
       deadline: listings.deadline,
       publishedAt: listings.publishedAt,
@@ -86,6 +95,75 @@ export function listingsRouter(db: Db): Router {
         .where(and(...openListingConditions())),
     ]);
     const body: LatestListingsResponse = { totalOpen: total?.n ?? 0, listings: found };
+    res.json(body);
+  });
+
+  /** A public job page: live, from a verified company, deadline not passed. Anything else is 404. */
+  router.get('/listings/:id', async (req, res) => {
+    const id = z.string().uuid().safeParse(req.params.id);
+    if (!id.success) throw new HttpError(404, 'NOT_FOUND', 'Job not found.');
+    const [row] = await db
+      .select({ listing: listings, company: companies })
+      .from(listings)
+      .innerJoin(companies, eq(companies.id, listings.companyId))
+      .where(and(eq(listings.id, id.data), ...openListingConditions()));
+    if (!row) throw new HttpError(404, 'NOT_FOUND', 'Job not found.');
+    const { listing: l, company: c } = row;
+    const skillRows = await db
+      .select({ name: skills.name, required: listingSkills.required })
+      .from(listingSkills)
+      .innerJoin(skills, eq(skills.id, listingSkills.skillId))
+      .where(eq(listingSkills.listingId, l.id))
+      .orderBy(desc(listingSkills.required), asc(skills.name));
+    const body: PublicListingDetail = {
+      id: l.id,
+      title: l.title,
+      kind: l.kind,
+      employmentType: l.employmentType,
+      workMode: l.workMode,
+      location: l.location,
+      salaryMin: l.salaryMin,
+      salaryMax: l.salaryMax,
+      salaryNegotiable: l.salaryNegotiable,
+      currency: l.currency,
+      deadline: l.deadline,
+      publishedAt: l.publishedAt?.toISOString() ?? null,
+      description: l.description,
+      experienceLevel: l.experienceLevel,
+      skills: skillRows.map((s) => s.name),
+      skillsDetail: skillRows,
+      company: {
+        name: c.name,
+        slug: c.slug,
+        industry: c.industry,
+        size: c.size,
+        location: c.location,
+        description: c.description,
+      },
+    };
+    res.json({ listing: body });
+  });
+
+  /** Skill suggestions for pickers: name or alias contains the text. */
+  router.get('/skills', async (req, res) => {
+    const q = z
+      .string()
+      .trim()
+      .max(60)
+      .default('')
+      .parse(req.query.q ?? '');
+    const pattern = likePattern(q);
+    const rows = await db
+      .select({ id: skills.id, name: skills.name, category: skills.category })
+      .from(skills)
+      .where(
+        q
+          ? sql`(${skills.name} ilike ${pattern} or exists (select 1 from unnest(${skills.aliases}) a where a ilike ${pattern}))`
+          : undefined,
+      )
+      .orderBy(sql`(${skills.name} ilike ${`${q}%`}) desc`, asc(skills.name))
+      .limit(20);
+    const body: { skills: SkillOption[] } = { skills: rows };
     res.json(body);
   });
 

@@ -25,6 +25,37 @@ export const EC_MONTHS = [
   'ነሐሴ',
   'ጳጉሜ',
 ] as const;
+/** Ethiopian month names in Latin letters, for English pages. */
+export const EC_MONTHS_LATIN = [
+  'Meskerem',
+  'Tikimt',
+  'Hidar',
+  'Tahsas',
+  'Tir',
+  'Yekatit',
+  'Megabit',
+  'Miyazya',
+  'Ginbot',
+  'Sene',
+  'Hamle',
+  'Nehase',
+  'Pagume',
+] as const;
+/** Gregorian month names written in Amharic, for Amharic pages. */
+export const GC_MONTHS_AM = [
+  'ጃንዋሪ',
+  'ፌብሩዋሪ',
+  'ማርች',
+  'ኤፕሪል',
+  'ሜይ',
+  'ጁን',
+  'ጁላይ',
+  'ኦገስት',
+  'ሴፕቴምበር',
+  'ኦክቶበር',
+  'ኖቬምበር',
+  'ዲሴምበር',
+] as const;
 export const AM_WEEKDAYS = ['እሑድ', 'ሰኞ', 'ማክሰኞ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ'] as const;
 const GEEZ_ONES = ['', '፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -120,4 +151,16 @@ export function ethiopianTime(hours24: number, minutes: number) {
           ? 'evening'
           : 'night';
   return { hour, minute: minutes, period };
+}
+
+/**
+ * The same day in the page's *other* calendar, in the page's script: on English pages the Ethiopian
+ * date ("Tahsas 25, 2019 E.C."), on Amharic pages the Gregorian date ("ጃንዋሪ 3, 2027").
+ */
+export function formatOtherCalendar(date: Date, lang: string): string {
+  if (lang === 'am') {
+    return `${GC_MONTHS_AM[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+  }
+  const e = toEthiopian(date);
+  return `${EC_MONTHS_LATIN[e.month - 1]} ${e.day}, ${e.year} E.C.`;
 }

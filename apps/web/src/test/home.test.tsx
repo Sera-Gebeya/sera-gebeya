@@ -20,6 +20,7 @@ const twoJobs: LatestListingsResponse = {
       location: 'Addis Ababa',
       salaryMin: 18000,
       salaryMax: 24000,
+      salaryNegotiable: false,
       currency: 'ETB',
       deadline: '2027-01-03',
       publishedAt: '2026-12-20T09:00:00.000Z',
@@ -35,6 +36,7 @@ const twoJobs: LatestListingsResponse = {
       location: 'Addis Ababa',
       salaryMin: 8000,
       salaryMax: 8000,
+      salaryNegotiable: true,
       currency: 'ETB',
       deadline: '2027-01-10',
       publishedAt: '2026-12-19T09:00:00.000Z',
@@ -57,7 +59,7 @@ describe('landing page', () => {
     renderWithProviders(<App />);
     expect(await screen.findByText('Junior Data Analyst')).toBeInTheDocument();
     expect(screen.getByText('ETB 18,000 – 24,000')).toBeInTheDocument();
-    expect(screen.getByText('ETB 8,000')).toBeInTheDocument();
+    expect(screen.getByText('ETB 8,000 · negotiable')).toBeInTheDocument();
     expect(screen.getByText('Closes Jan 3')).toBeInTheDocument();
     expect(screen.getByText('2 open roles from verified companies')).toBeInTheDocument();
     expect(screen.getByText('December 21, 2026')).toBeInTheDocument();

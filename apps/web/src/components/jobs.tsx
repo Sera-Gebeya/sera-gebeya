@@ -32,7 +32,12 @@ export function JobRow({ listing: l }: { listing: PublicListing }) {
     <li className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-1 py-[22px]">
       <CompanyBadge name={l.company.name} slug={l.company.slug} />
       <div className="min-w-0 flex-[1_1_240px]">
-        <p className="text-[19px] font-bold">{l.title}</p>
+        <Link
+          to={`/jobs/${l.id}`}
+          className="text-[19px] font-bold text-ink no-underline hover:text-brand-700"
+        >
+          {l.title}
+        </Link>
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm font-medium text-muted">
           <Icon name="verified" size={14} />
           <Link

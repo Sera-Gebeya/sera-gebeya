@@ -63,3 +63,11 @@ describe('toGeez', () => {
     expect(() => toGeez(0)).toThrow(RangeError);
   });
 });
+
+describe('formatOtherCalendar', () => {
+  it('gives the Ethiopian date in English and the Gregorian date in Amharic', async () => {
+    const { formatOtherCalendar } = await import('../lib/ethiopian-date');
+    expect(formatOtherCalendar(d('2027-01-03'), 'en')).toBe('Tahsas 25, 2019 E.C.');
+    expect(formatOtherCalendar(d('2027-01-03'), 'am')).toBe('ጃንዋሪ 3, 2027');
+  });
+});

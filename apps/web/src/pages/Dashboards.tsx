@@ -6,6 +6,7 @@ import { CompanyBadge } from '../components/jobs';
 import { FullPageSpinner } from '../components/layouts';
 import { Alert, Card, Chip, LinkButton } from '../components/ui';
 import { useOwnCompany } from '../lib/company';
+import { useOwnListings } from '../lib/employer-listings';
 import { api } from '../lib/api';
 import { useMe } from '../lib/auth';
 import { addisNow, formatDate } from '../lib/ethiopian-date';
@@ -58,7 +59,34 @@ export function EmployerDashboard() {
       <Hero title={t('dashboard.employerTitle')} body={t('dashboard.employerBody')} />
       {notice && <Alert tone="success">{t(`company.notice.${notice}`)}</Alert>}
       <CompanyStatus />
+      <JobsSummary />
     </div>
+  );
+}
+
+function JobsSummary() {
+  const { t } = useTranslation();
+  const company = useOwnCompany();
+  const { data } = useOwnListings();
+  if (!company.data) return null;
+  const live = data?.filter((l) => l.displayStatus === 'LIVE').length ?? 0;
+  const drafts = data?.filter((l) => l.displayStatus === 'DRAFT').length ?? 0;
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-5">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">{t('jobs.myJobsTitle')}</h2>
+        <p className="text-body">{data ? t('jobs.summary', { live, drafts }) : '…'}</p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <LinkButton to="/employer/jobs" variant="outline">
+          {t('jobs.manage')}
+        </LinkButton>
+        <LinkButton to="/employer/jobs/new">
+          <Icon name="plus" size={16} />
+          {t('jobs.postJob')}
+        </LinkButton>
+      </div>
+    </Card>
   );
 }
 

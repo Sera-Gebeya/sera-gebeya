@@ -277,6 +277,8 @@ export const listings = pgTable(
     salaryMin: integer('salary_min'),
     salaryMax: integer('salary_max'),
     currency: text('currency').notNull().default('ETB'),
+    /** The salary is open to negotiation (with or without a range). */
+    salaryNegotiable: boolean('salary_negotiable').notNull().default(false),
     experienceLevel: experienceLevelEnum('experience_level').notNull(),
     deadline: date('deadline').notNull(),
     status: listingStatusEnum('status').notNull().default('DRAFT'),

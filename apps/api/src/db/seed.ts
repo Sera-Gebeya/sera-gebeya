@@ -9,51 +9,10 @@ import { sql } from 'drizzle-orm';
 import { hashPassword } from '../lib/crypto';
 import { createDb, type Db } from './client';
 import * as s from './schema';
+import { syncSkillCatalog } from './skills-catalog';
 import { isMain } from '../lib/is-main';
 
 export const DEMO_PASSWORD = 'Demo1234';
-
-const SKILLS: Array<[name: string, category: string, aliases?: string[]]> = [
-  ['Python', 'Programming', ['py']],
-  ['JavaScript', 'Programming', ['js']],
-  ['TypeScript', 'Programming', ['ts']],
-  ['Java', 'Programming'],
-  ['C++', 'Programming', ['cpp']],
-  ['SQL', 'Data', ['postgres', 'mysql']],
-  ['Excel', 'Data', ['google sheets', 'spreadsheets']],
-  ['Power BI', 'Data'],
-  ['Tableau', 'Data'],
-  ['Pandas', 'Data'],
-  ['Statistics', 'Data'],
-  ['Machine Learning', 'AI', ['ml']],
-  ['scikit-learn', 'AI', ['sklearn']],
-  ['Deep Learning', 'AI', ['pytorch', 'tensorflow']],
-  ['NLP', 'AI', ['natural language processing']],
-  ['React', 'Web'],
-  ['Node.js', 'Web', ['node', 'express']],
-  ['HTML & CSS', 'Web', ['html', 'css']],
-  ['Git', 'Tools', ['github', 'version control']],
-  ['Docker', 'Tools'],
-  ['Linux', 'Tools'],
-  ['Testing', 'Tools', ['unit testing', 'qa']],
-  ['Networking', 'IT'],
-  ['Windows Administration', 'IT', ['windows']],
-  ['Customer Service', 'Business'],
-  ['Accounting', 'Business', ['bookkeeping']],
-  ['Financial Reporting', 'Business'],
-  ['Project Management', 'Business'],
-  ['Communication', 'Soft skills'],
-  ['Amharic', 'Languages'],
-  ['English', 'Languages'],
-  ['Afaan Oromo', 'Languages', ['oromo']],
-];
-
-const slugify = (v: string) =>
-  v
-    .toLowerCase()
-    .replace(/\+/g, 'plus')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
 
 /** Days from today, as an ISO date string (YYYY-MM-DD). */
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -63,17 +22,8 @@ export async function seed(db: Db): Promise<void> {
     TRUNCATE users, skills, companies RESTART IDENTITY CASCADE
   `);
 
-  const skillRows = await db
-    .insert(s.skills)
-    .values(
-      SKILLS.map(([name, category, aliases]) => ({
-        name,
-        category,
-        slug: slugify(name),
-        aliases: aliases ?? [],
-      })),
-    )
-    .returning();
+  await syncSkillCatalog(db);
+  const skillRows = await db.select().from(s.skills);
   const skill = (name: string) => {
     const row = skillRows.find((r) => r.name === name);
     if (!row) throw new Error(`Unknown skill ${name}`);
