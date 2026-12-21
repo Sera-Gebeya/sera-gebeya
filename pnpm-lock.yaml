@@ -108,6 +108,9 @@ importers:
       '@fontsource-variable/noto-sans-ethiopic':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/noto-serif-ethiopic':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@sera/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -957,6 +960,9 @@ packages:
 
   '@fontsource-variable/noto-sans-ethiopic@5.3.1':
     resolution: {integrity: sha512-vlxnVn4RtPldTGetlFqTTJ5B/hC+OHRlBt6KdH2ANk1J/XjlNWf8XeKJNfOkvrtDmYeDHGtZAiHjPzwviRxRPA==}
+
+  '@fontsource-variable/noto-serif-ethiopic@5.3.1':
+    resolution: {integrity: sha512-j+HtYcQU+IHTuGO0R7GIRSCp0h4vnzovuQMOuARUiW8bYn5XLZG3X3XQwGzZEjKu+Joa0AKNA0FpPDgUentHOg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3644,6 +3650,8 @@ snapshots:
   '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource-variable/noto-sans-ethiopic@5.3.1': {}
+
+  '@fontsource-variable/noto-serif-ethiopic@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

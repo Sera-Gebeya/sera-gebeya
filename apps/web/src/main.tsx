@@ -6,6 +6,7 @@ import { App } from './App';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/noto-sans-ethiopic';
+import '@fontsource-variable/noto-serif-ethiopic';
 import './i18n';
 import './styles.css';
 

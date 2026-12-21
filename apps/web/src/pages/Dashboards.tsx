@@ -5,25 +5,38 @@ import { FullPageSpinner } from '../components/layouts';
 import { Card, Chip } from '../components/ui';
 import { api } from '../lib/api';
 import { useMe } from '../lib/auth';
+import { addisNow, formatDate } from '../lib/ethiopian-date';
+import { useNow } from '../lib/use-now';
 
 function Hero({ title, body }: { title: string; body: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: user } = useMe();
+  const today = addisNow(useNow(60_000));
   return (
-    <div className="overflow-hidden rounded-3xl bg-brand-900 text-white">
-      <Tibeb />
-      <div className="flex flex-col gap-3 p-8">
-        <span className="font-semibold text-gold-300">
+    <div className="relative overflow-hidden rounded-3xl bg-brand-950 text-white">
+      <img
+        src="/city.webp"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 size-full object-cover object-[center_62%] opacity-70"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-brand-950)_30%,color-mix(in_srgb,var(--color-brand-950)_40%,transparent)_100%)]" />
+      <div className="relative flex flex-col gap-3 p-8 sm:p-10">
+        <span className="text-sm font-bold text-gold-500">
+          {formatDate(today, i18n.language, { weekday: true })}
+        </span>
+        <span className="text-lg font-semibold text-gold-300">
           {t('dashboard.greeting', { name: user?.name ?? '' })}
         </span>
-        <h1 className="font-display text-4xl leading-tight font-extrabold">{title}</h1>
-        <p className="max-w-2xl text-[17px] text-[#d9e8e4]">{body}</p>
+        <h1 className="font-display text-4xl leading-tight font-extrabold tracking-[-0.03em] sm:text-[44px]">
+          {title}
+        </h1>
+        <p className="max-w-2xl text-[17px] leading-relaxed text-mist">{body}</p>
         {user && (
-          <p className="text-sm text-[#b9d3cd]">
-            {t('dashboard.loggedInAs', { role: t(`roles.${user.role}`) })}
-          </p>
+          <p className="text-sm text-mint">{t('dashboard.loggedInAs', { role: t(`roles.${user.role}`) })}</p>
         )}
       </div>
+      <Tibeb className="relative" />
     </div>
   );
 }
@@ -45,7 +58,9 @@ export function EmployerDashboard() {
     <div className="flex flex-col gap-6">
       <Hero title={t('dashboard.employerTitle')} body={t('dashboard.employerBody')} />
       <Card className="flex flex-col gap-4">
-        <h2 className="font-display text-2xl font-bold text-brand-900">{t('dashboard.employerCompanies')}</h2>
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">
+          {t('dashboard.employerCompanies')}
+        </h2>
         {isLoading ? (
           <FullPageSpinner />
         ) : data?.companies.length ? (

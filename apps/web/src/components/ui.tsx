@@ -5,13 +5,13 @@ import { Link, type LinkProps } from 'react-router';
 type Variant = 'primary' | 'teal' | 'outline' | 'ghost' | 'onDark';
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-bold no-underline transition-[background-color,border-color,transform] duration-200 ease-out enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60';
 const variants: Record<Variant, string> = {
   primary: 'bg-gold-500 text-brand-950 hover:bg-gold-600',
   teal: 'bg-brand-900 text-white hover:bg-brand-950',
   outline: 'border-[1.5px] border-line bg-white text-ink hover:border-brand-700',
   ghost: 'text-brand-700 hover:bg-brand-50',
-  onDark: 'border-[1.5px] border-white/40 text-white hover:bg-white/10',
+  onDark: 'border-[1.5px] border-white/50 text-white hover:bg-white/10',
 };
 
 export function Button({
@@ -120,7 +120,7 @@ export function PasswordField(props: Omit<FieldProps, 'type'>) {
 }
 
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-2xl border-[1.5px] border-line bg-white p-6 ${className}`}>{children}</div>;
+  return <div className={`rounded-[18px] border border-line bg-white p-6 ${className}`}>{children}</div>;
 }
 
 export function Chip({
@@ -131,7 +131,7 @@ export function Chip({
   children: ReactNode;
 }) {
   const tones = {
-    neutral: 'bg-[#edf1f0] text-[#2e423f]',
+    neutral: 'bg-brand-50 text-body',
     teal: 'bg-brand-100 text-brand-900',
     gold: 'bg-gold-50 text-earth-800',
   };
