@@ -90,7 +90,7 @@ async function uniqueSlug(db: Db, name: string): Promise<string> {
 }
 
 /** The company the logged-in employer belongs to, or undefined. */
-async function ownCompany(db: Db, userId: string): Promise<Company | undefined> {
+export async function ownCompany(db: Db, userId: string): Promise<Company | undefined> {
   const [row] = await db
     .select({ company: companies })
     .from(companyMembers)

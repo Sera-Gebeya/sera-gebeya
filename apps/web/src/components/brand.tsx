@@ -66,7 +66,7 @@ export function Icon({
   size = 18,
   className = '',
 }: {
-  name: 'check' | 'arrow-right' | 'arrow-left' | 'verified';
+  name: 'check' | 'arrow-right' | 'arrow-left' | 'verified' | 'plus';
   size?: number;
   className?: string;
 }) {
@@ -98,6 +98,7 @@ export function Icon({
     check: 'M20 6 9 17l-5-5',
     'arrow-right': 'M5 12h14M12 5l7 7-7 7',
     'arrow-left': 'M19 12H5M12 19l-7-7 7-7',
+    plus: 'M12 5v14M5 12h14',
   } as const;
   return (
     <svg

@@ -1,0 +1,1 @@
+ALTER TABLE "listings" ADD COLUMN "salary_negotiable" boolean DEFAULT false NOT NULL;
