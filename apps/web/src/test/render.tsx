@@ -24,3 +24,17 @@ export function mockFetch(status: number, body: unknown) {
   }) as typeof fetch;
   return calls;
 }
+
+/** Makes fetch answer per URL: the first route whose key appears in the URL wins. */
+export function mockRoutes(routes: Record<string, { status: number; body: unknown }>) {
+  const calls: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    calls.push(url);
+    const hit = Object.entries(routes).find(([key]) => url.includes(key))?.[1] ?? { status: 404, body: {} };
+    return new Response(JSON.stringify(hit.body), {
+      status: hit.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }) as typeof fetch;
+  return calls;
+}

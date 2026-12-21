@@ -10,7 +10,7 @@ function ErrorPage({ title, body }: { title: string; body: string }) {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="mx-auto flex max-w-xl flex-1 flex-col items-start justify-center gap-4 px-4">
-        <h1 className="font-display text-4xl font-extrabold text-brand-900">{title}</h1>
+        <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-ink">{title}</h1>
         <p className="text-lg text-muted">{body}</p>
         <LinkButton to={user ? homeFor(user.role) : '/'}>{t('errors.goHome')}</LinkButton>
       </main>

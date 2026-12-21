@@ -1,48 +1,68 @@
 @import 'tailwindcss';
 
-/* Design tokens from the approved mockups. Use these names, never raw hex values in components. */
+/* Design tokens from the approved canvas. Use these names, never raw hex values in components. */
 @theme {
   --color-brand-950: #0a2624; /* darkest teal: text, dark sections */
-  --color-brand-900: #0b4b49; /* primary teal: headers, hero */
-  --color-brand-700: #0e6563; /* teal accents, links */
+  --color-brand-900: #0b4b49; /* primary teal: headers, buttons */
+  --color-brand-700: #0e6563; /* teal accents, links, match scores */
   --color-brand-100: #dcede9; /* teal chips */
-  --color-brand-50: #eaf4f1; /* light teal tint */
+  --color-brand-50: #eef4f2; /* light teal tint, skill tags */
 
-  --color-gold-500: #d39237; /* primary action buttons */
-  --color-gold-600: #b97c27; /* gold hover */
+  --color-gold-500: #efb02e; /* primary action buttons */
+  --color-gold-600: #d99a1e; /* gold hover */
   --color-gold-300: #f2c27a; /* gold on dark */
-  --color-gold-50: #fdf4e6; /* "missing skill" tint */
+  --color-gold-50: #fbf3e3; /* "missing skill" tint */
 
-  --color-earth-700: #8a4f1c; /* small labels */
+  --color-earth-700: #8a4f1c; /* buna brown accents */
   --color-earth-800: #6b3d14;
+  --color-earth-500: #b8824f;
 
   --color-ink: #0a2624;
-  --color-muted: #4a5e5b;
-  --color-line: #e2e8e6;
-  --color-surface: #f7f9f8;
+  --color-body: #3e5653; /* long body copy on light backgrounds */
+  --color-muted: #5e7471; /* secondary text: 5:1 on white */
+  --color-line: #e4eae8;
+  --color-surface: #f6f8f7;
+  --color-sea: #78c8bc; /* clock ticks and rings on dark teal */
+  --color-mint: #9fc2bc; /* secondary text on dark teal */
+  --color-mist: #c9dcd8; /* body text on dark teal */
   --color-danger: #b42318;
   --color-danger-50: #fef3f2;
 
   --font-display: 'Bricolage Grotesque Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
   --font-ethiopic: 'Noto Sans Ethiopic Variable', sans-serif;
+  --font-geez: 'Noto Serif Ethiopic Variable', serif;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    font-variant-numeric: tabular-nums lining-nums;
   }
   body {
     @apply bg-surface font-sans text-ink antialiased;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-700;
+    @apply outline-2 outline-offset-3 outline-gold-500;
+  }
+  ::selection {
+    @apply bg-gold-500 text-brand-950;
+  }
+  a {
+    text-underline-offset: 3px;
   }
 }
 
-/* The woven tibeb border used between sections. */
+/* The woven tibeb band used between sections. */
 .tibeb {
-  height: 28px;
+  height: 40px;
   background: url('/tibeb.svg') repeat-x;
-  background-size: 48px 28px;
+  background-size: 48px 40px;
+}
+
+/* The thin tibeb edge on top of cards. */
+.tibeb-edge {
+  height: 8px;
+  background: url('/tibeb-edge.svg') repeat-x;
+  background-size: 24px 8px;
 }

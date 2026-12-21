@@ -7,41 +7,63 @@ import { homeFor, useLogout, useMe } from '../lib/auth';
 import { LanguageSwitch, Logo, Tibeb } from './brand';
 import { Button, LinkButton, Spinner } from './ui';
 
-export function SiteHeader() {
+export function SiteHeader({ sections = false }: { sections?: boolean }) {
   const { t } = useTranslation();
   const { data: user } = useMe();
   const logout = useLogout();
   const navigate = useNavigate();
+  const links = [
+    { href: '#jobs', label: t('nav.jobs') },
+    { href: '#how', label: t('nav.how') },
+    { href: '#employers', label: t('nav.employers') },
+  ];
   return (
     <header className="border-b border-line bg-white">
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3 sm:px-8">
+      <nav className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-8">
         <Logo to={user ? homeFor(user.role) : '/'} />
-        <div className="flex-1" />
-        <LanguageSwitch />
-        {user ? (
-          <>
-            <Link to={homeFor(user.role)} className="hidden text-[15px] font-semibold text-ink sm:inline">
-              {t('nav.dashboard')}
-            </Link>
-            <Button
-              variant="outline"
-              className="min-h-11 px-4 text-sm"
-              loading={logout.isPending}
-              onClick={() => logout.mutate(undefined, { onSettled: () => void navigate('/') })}
-            >
-              {t('nav.logout')}
-            </Button>
-          </>
+        {sections ? (
+          <ul className="hidden flex-1 gap-7 md:flex">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="text-[15px] font-medium text-ink no-underline transition-colors hover:text-brand-700"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <>
-            <Link to="/login" className="text-[15px] font-semibold text-ink">
-              {t('nav.login')}
-            </Link>
-            <LinkButton to="/signup" className="min-h-11 px-5 text-sm">
-              {t('nav.signup')}
-            </LinkButton>
-          </>
+          <div className="flex-1" />
         )}
+        <div className="flex items-center gap-4">
+          <LanguageSwitch />
+          {user ? (
+            <>
+              <Link to={homeFor(user.role)} className="hidden text-[15px] font-semibold text-ink sm:inline">
+                {t('nav.dashboard')}
+              </Link>
+              <Button
+                variant="outline"
+                className="min-h-11 px-4 text-sm"
+                loading={logout.isPending}
+                onClick={() => logout.mutate(undefined, { onSettled: () => void navigate('/') })}
+              >
+                {t('nav.logout')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="text-[15px] font-semibold text-ink">
+                {t('nav.login')}
+              </Link>
+              <LinkButton to="/signup" variant="teal" className="min-h-11 px-5 text-sm">
+                {t('nav.signup')}
+              </LinkButton>
+            </>
+          )}
+        </div>
       </nav>
     </header>
   );
@@ -52,20 +74,24 @@ export function AuthLayout({ title, children }: { title: string; children: React
   const { t } = useTranslation();
   return (
     <div className="flex min-h-screen bg-surface">
-      <aside className="relative hidden w-[44%] max-w-xl flex-col justify-between overflow-hidden bg-brand-900 text-white lg:flex">
-        <div className="flex flex-col gap-10 p-12">
+      <aside className="relative hidden w-[44%] max-w-xl flex-col justify-between overflow-hidden bg-brand-950 text-white lg:flex">
+        <img
+          src="/city.webp"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover object-[60%_center] opacity-60"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-brand-950)_0%,color-mix(in_srgb,var(--color-brand-950)_80%,transparent)_45%,color-mix(in_srgb,var(--color-brand-950)_30%,transparent)_100%)]" />
+        <div className="relative flex flex-col gap-10 p-12">
           <Logo onDark />
           <div className="flex flex-col gap-4">
-            <h2 className="font-display text-4xl leading-tight font-extrabold">{t('auth.panelTitle')}</h2>
-            <p className="max-w-md text-lg leading-relaxed text-[#d9e8e4]">{t('auth.panelBody')}</p>
+            <h2 className="font-display text-4xl leading-tight font-extrabold tracking-[-0.02em]">
+              {t('auth.panelTitle')}
+            </h2>
+            <p className="max-w-md text-lg leading-relaxed text-mist">{t('auth.panelBody')}</p>
           </div>
         </div>
-        <div className="flex justify-center px-12 pb-10">
-          <div className="flex aspect-square w-full max-w-sm items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(242,194,122,0.3),rgba(11,75,73,0)_68%)]">
-            <img src="/logo.png" alt="" className="w-[88%]" />
-          </div>
-        </div>
-        <Tibeb />
+        <Tibeb className="relative" />
       </aside>
       <main className="flex flex-1 flex-col">
         <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-8">
@@ -77,7 +103,9 @@ export function AuthLayout({ title, children }: { title: string; children: React
         </div>
         <div className="flex flex-1 items-start justify-center px-4 pt-6 pb-16 sm:items-center sm:px-8">
           <div className="flex w-full max-w-md flex-col gap-6">
-            <h1 className="font-display text-[34px] leading-tight font-extrabold text-brand-900">{title}</h1>
+            <h1 className="font-display text-[34px] leading-tight font-extrabold tracking-[-0.02em] text-ink">
+              {title}
+            </h1>
             {children}
           </div>
         </div>
@@ -92,7 +120,7 @@ function VerifyBanner({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="border-b border-gold-300/60 bg-gold-50">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 text-sm text-earth-800 sm:px-8">
+      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-3 px-4 py-3 text-sm text-earth-800 sm:px-8">
         <span className="flex-1">{t('verify.banner', { email })}</span>
         {sent ? (
           <span className="font-semibold">{t('verify.resent')}</span>
@@ -126,7 +154,7 @@ export function AppLayout() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       {user && !user.emailVerified && <VerifyBanner email={user.email} />}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-10 sm:px-8">
         <Outlet />
       </main>
     </div>
